@@ -1,0 +1,17 @@
+# 大文件与运行产物（不纳入 git 快照）
+models/
+data/
+*.db
+__pycache__/
+*.pyc
+doc_content.txt
+.env/
+.clang
+.coverage
+.pytest_cache/
+.tox/
+.venv/
+.vscode/
+.claude/
+_test_hybrid_tmp.db/
+
