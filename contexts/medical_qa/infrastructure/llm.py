@@ -35,6 +35,8 @@ class OpenAILlm(LLM):
         self._model = model or NL2CYPHER_LLM_CONFIG["model"]
 
     # 子类实重写了父类的函数
+    # 子类实重写了父类的函数
+    # 子类实重写了父类的函数
     def complete(
         self, system: str, user: str, temperature: float = 0.0, max_tokens: int = 2048
     ) -> str:
