@@ -15,5 +15,8 @@ import os
 os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"  # 推荐
 from contexts.medical_qa.interfaces.cli import main
 
+print("HF_ENDPOINT:", os.environ.get("HF_ENDPOINT"))
+print("HF_HOME:", os.environ.get("HF_HOME"))
+print("PYTHONPATH:", os.environ.get("PYTHONPATH"))
 if __name__ == "__main__":
     main()

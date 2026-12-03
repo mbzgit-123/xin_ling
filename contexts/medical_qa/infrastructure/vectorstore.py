@@ -20,6 +20,7 @@ from langchain_milvus import Milvus, BM25BuiltInFunction
 
 # RecursiveCharacterTextSplitter 递归切片
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+import pdfplumber
 from pypdf import PdfReader
 
 from contexts.medical_qa.config import (
@@ -54,15 +55,131 @@ VECTOR_FIELDS = ["dense", "sparse"]
 GRPC_OPTIONS = {"grpc.keepalive_time_ms": 2**31 - 1}
 
 
-def _extract_pdf_pages(path: str) -> List[Tuple[int, str]]:
-    """提取单个 PDF 每页文本，返回 [(页码, 文本), ...]，跳过空白页。"""
+# 页眉/页脚裁剪比例（按页高百分比）。医学期刊页眉通常是刊名/卷期/页码，页脚是页码/DOI。
+HEADER_RATIO = 0.09  # 顶部 9% 视为页眉
+FOOTER_RATIO = 0.04  # 底部 4% 视为页脚
+# 双栏检测参数：栏缝最小宽度（磅），以及栏缝中心允许出现的页面水平比例区间。
+COLUMN_GAP_MIN = 15.0
+COLUMN_BAND = (0.25, 0.75)  # 栏缝中心须落在页宽的 25%~75% 之间，排除边距与整页表格内部的大间隙
+
+REFERENCES_MARKERS = ["参考文献", "References", "REFERENCES"]
+
+
+def _find_column_boundary(page, top: float, bottom: float):
+    """在正文区域内检测双栏栏缝的 x 坐标；单栏或未检出返回 None。
+
+    原理：把正文每个词的横向中点排序，找「宽度足够大、且最靠近页面水平中线」的间隙。
+    选「最靠近中线」而非「最宽」，是因为整页表格内部常出现比栏缝更宽的间隙，
+    只有栏缝才稳定地贴着页面中线。
+    """
+    words = [w for w in page.extract_words() if top <= w["top"] <= bottom]
+    if not words:
+        return None
+    xs = sorted((w["x0"] + w["x1"]) / 2 for w in words)
+    width = page.width
+    lo, hi = width * COLUMN_BAND[0], width * COLUMN_BAND[1]
+    center = width / 2
+    best = None
+    best_dist = None
+    for a, b in zip(xs, xs[1:]):
+        gap = b - a
+        if gap < COLUMN_GAP_MIN:
+            continue
+        mid = (a + b) / 2
+        if not (lo <= mid <= hi):
+            continue
+        dist = abs(mid - center)
+        if best_dist is None or dist < best_dist:
+            best_dist = dist
+            best = mid
+    return best
+
+
+def _extract_page_text(page) -> str:
+    """提取单页正文：裁掉页眉/页脚，双栏按「左栏→右栏」顺序拼接。"""
+    h, w = page.height, page.width
+    top = h * HEADER_RATIO
+    bottom = h * (1 - FOOTER_RATIO)
+    # 页眉/页脚用 filter() 严格过滤：crop() 会把「跨裁剪线」的文字裁剪后保留，
+    # 导致刊名/页码这类与正文首行贴得很近的页眉泄漏进来；filter() 只保留完全落在正文区内的对象。
+    body = page.filter(lambda o: o["top"] >= top and o["bottom"] <= bottom)
+    boundary = _find_column_boundary(page, top, bottom)
+    if boundary is None:
+        return (body.extract_text() or "").strip()
+    left = body.filter(lambda o: (o["x0"] + o["x1"]) / 2 < boundary)
+    right = body.filter(lambda o: (o["x0"] + o["x1"]) / 2 >= boundary)
+    parts = [(left.extract_text() or "").strip(), (right.extract_text() or "").strip()]
+    return "\n".join(x for x in parts if x)
+
+
+def _is_reference_heading(line: str) -> bool:
+    """判断一行是否为「参考文献 / References」标题（独立成行且短）。"""
+    s = line.strip().strip("[]【】()（）：:。. \t")
+    if not s or len(s) > 20:
+        return False
+    for m in REFERENCES_MARKERS:
+        if s == m or s.startswith(m + "["):
+            return True
+    return False
+
+
+def _strip_references(pages: List[Tuple[int, str]]) -> List[Tuple[int, str]]:
+    """从「参考文献 / References」标题起截断，去掉文末参考文献部分（含其后的所有页）。"""
+    out: List[Tuple[int, str]] = []
+    for page_no, text in pages:
+        lines = text.split("\n")
+        cut = None
+        for i, line in enumerate(lines):
+            if _is_reference_heading(line):
+                cut = i
+                break
+        if cut is not None:
+            head = "\n".join(lines[:cut]).strip()
+            if head:
+                out.append((page_no, head))
+            break  # 参考文献及之后的所有页都不再收录
+        out.append((page_no, text))
+    return out
+
+
+def _extract_pdf_pages_pypdf(path: str) -> List[Tuple[int, str]]:
+    """pypdf 朴素提取（兜底）：个别结构异常的 PDF 用 pdfplumber 解析会报错，退回这个。
+
+    代价是双栏文字会逐行交错、页眉/页脚仍在，但至少不丢文献；参考文献仍在 _strip_references 中去除。
+    单页字体编码异常时只跳过该页，不中断整篇。
+    """
     reader = PdfReader(path)
     pages: List[Tuple[int, str]] = []
     for i, page in enumerate(reader.pages):
-        text = (page.extract_text() or "").strip()
+        try:
+            text = (page.extract_text() or "").strip()
+        except Exception as e:  # noqa: BLE001 —— 个别损坏字体会让 pypdf 解码失败，跳过该页
+            print(f"[警告] {os.path.basename(path)} 第{i + 1}页 pypdf 提取失败（{e}）")
+            continue
         if text:
             pages.append((i + 1, text))
     return pages
+
+
+def _extract_pdf_pages(path: str) -> List[Tuple[int, str]]:
+    """提取单个 PDF 每页正文文本，返回 [(页码, 文本), ...]，跳过空白页。
+
+    相对原来用 pypdf 的朴素提取，新增三项处理：
+    1. 双栏排版按「左栏→右栏」顺序拼接，避免两栏文字被逐行交错；
+    2. 裁掉页眉（刊名/卷期/页码）与页脚（页码/DOI）；
+    3. 去掉文末参考文献部分。
+    """
+    pages: List[Tuple[int, str]] = []
+    try:
+        with pdfplumber.open(path) as pdf:
+            for i, page in enumerate(pdf.pages):
+                text = _extract_page_text(page)
+                if text:
+                    pages.append((i + 1, text))
+    except Exception as e:  # noqa: BLE001 —— pdfminer 对部分 PDF 结构报错，退回 pypdf 兜底
+        print(f"[警告] pdfplumber 无法解析 {os.path.basename(path)}，退回 pypdf 朴素提取（{e}）")
+        pages = _extract_pdf_pages_pypdf(path)
+    return _strip_references(pages)
 
 
 def prepare_documents(pdf_dir: str = PDF_DATA_DIR) -> List[Document]:
@@ -180,7 +297,7 @@ class MilvusVectorStore:
         return self.vectorstore
 
     def search(
-        self, query: str, k: int = 10, score_threshold: float = None
+        self, query: str, k: int = 10, score_threshold: float = 0.65
     ) -> List[Document]:
         """检索并按相似度阈值过滤无关结果。
         dense 模式：similarity_search_with_score 走 dense 单路，score 为 IP 内积

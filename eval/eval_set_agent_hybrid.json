@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "name": "杏林医疗问答 - 双路召回 & Agent 工具路由测试用例",
+    "description": "分两组：①「双路召回」用 hybrid 模式跑（恒走 RAG+图谱两路）；②「Agent」用 agent 模式跑，重点验证 LLM 是否正确路由到只走RAG / 只走图谱 / 两路都走 / 多跳。reference 为标准答案，key_facts 为必须命中的关键事实点（用于确定性召回与 LLM 打分）。所有图谱题已按 data/medical.json 真实数据核对，所有 RAG 题对应 data/pdfs/ 中的真实文献。",
+    "usage": {
+      "双路召回": "python -m eval.eval_agent --eval-set eval/eval_set_agent_hybrid.json --modes hybrid",
+      "agent": "python -m eval.eval_agent --eval-set eval/eval_set_agent_hybrid.json --modes agent",
+      "对比": "python -m eval.eval_agent --eval-set eval/eval_set_agent_hybrid.json --modes hybrid agent"
+    }
+  },
+  "questions": [
+    {
+      "id": "hyb001",
+      "type": "双路召回",
+      "question": "感冒有什么症状？",
+      "reference": "感冒的常见症状包括头痛、咽痛、发烧、流鼻涕、鼻塞、浑身忽冷忽热、发热伴寒战等（以知识图谱为准）。",
+      "key_facts": ["流鼻涕", "咽痛", "发烧"]
+    },
+    {
+      "id": "hyb002",
+      "type": "双路召回",
+      "question": "高血压患者不能吃什么？",
+      "reference": "高血压患者应忌吃咸鸭蛋、鸡肝、杏仁、腐竹等（以知识图谱为准）。",
+      "key_facts": ["咸鸭蛋", "鸡肝", "腐竹"]
+    },
+    {
+      "id": "hyb003",
+      "type": "双路召回",
+      "question": "间充质干细胞外泌体通过什么机制治疗强迫症？",
+      "reference": "文献报道 RVG 修饰的间充质干细胞外泌体可通过转变小胶质细胞极性来治疗强迫症（该机制来自文献，知识图谱中无此关系）。",
+      "key_facts": ["间充质干细胞", "外泌体", "小胶质细胞"]
+    },
+    {
+      "id": "hyb004",
+      "type": "双路召回",
+      "question": "高血压有哪些并发症？",
+      "reference": "高血压的并发症包括中风（以知识图谱为准）。",
+      "key_facts": ["中风"]
+    },
+
+    {
+      "id": "rag001",
+      "type": "Agent-只走RAG",
+      "question": "非侵入性迷走神经刺激如何改善脑卒中后上肢运动障碍？",
+      "reference": "文献报道非侵入性迷走神经刺激可用于治疗脑卒中后上肢运动障碍，属于近年研究进展（图谱中无「脑卒中/上肢运动障碍」实体，应只走文献检索）。",
+      "key_facts": ["迷走神经刺激", "脑卒中", "上肢运动障碍"],
+      "expected_tool": "search_documents"
+    },
+    {
+      "id": "rag002",
+      "type": "Agent-只走RAG",
+      "question": "鞣花酸如何改善博来霉素诱导的肺损伤？",
+      "reference": "文献报道鞣花酸可改善博来霉素诱导的肺损伤，属机制研究（图谱中无对应关系，应只走文献检索）。",
+      "key_facts": ["鞣花酸", "肺损伤"],
+      "expected_tool": "search_documents"
+    },
+    {
+      "id": "rag003",
+      "type": "Agent-只走RAG",
+      "question": "间充质干细胞外泌体通过什么机制治疗强迫症？",
+      "reference": "文献报道 RVG 修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症（图谱中「强迫症」仅有一句症状描述，无外泌体机制，应走文献检索）。",
+      "key_facts": ["间充质干细胞", "外泌体", "小胶质细胞"],
+      "expected_tool": "search_documents"
+    },
+
+    {
+      "id": "graph001",
+      "type": "Agent-只走图谱",
+      "question": "感冒有什么症状？",
+      "reference": "感冒的常见症状包括头痛、咽痛、发烧、流鼻涕、鼻塞、浑身忽冷忽热、发热伴寒战等（以知识图谱为准）。",
+      "key_facts": ["流鼻涕", "咽痛", "发烧"],
+      "expected_tool": "query_knowledge_graph"
+    },
+    {
+      "id": "graph002",
+      "type": "Agent-只走图谱",
+      "question": "高血压患者应该挂哪个科室？",
+      "reference": "高血压应就诊心内科（或内科，以知识图谱为准）。",
+      "key_facts": ["心内科"],
+      "expected_tool": "query_knowledge_graph"
+    },
+    {
+      "id": "graph003",
+      "type": "Agent-只走图谱",
+      "question": "高血压患者不能吃什么？",
+      "reference": "高血压患者应忌吃咸鸭蛋、鸡肝、杏仁、腐竹等（以知识图谱为准）。",
+      "key_facts": ["咸鸭蛋", "鸡肝", "腐竹"],
+      "expected_tool": "query_knowledge_graph"
+    },
+    {
+      "id": "graph004",
+      "type": "Agent-只走图谱",
+      "question": "强迫症的常用药有哪些？",
+      "reference": "强迫症常用药包括盐酸舍曲林片、盐酸帕罗西汀片等（以知识图谱为准）。",
+      "key_facts": ["盐酸舍曲林", "盐酸帕罗西汀"],
+      "expected_tool": "query_knowledge_graph"
+    },
+
+    {
+      "id": "both001",
+      "type": "Agent-两路都走",
+      "question": "高血压有哪些并发症？高血压患者的睡眠质量受哪些因素影响？",
+      "reference": "高血压的并发症包括中风（来自图谱）；高血压患者睡眠质量受多种因素影响（来自文献《中国H型高血压患者自述睡眠质量及其影响因素分析》）。",
+      "key_facts": ["中风", "睡眠质量"],
+      "expected_tool": "query_knowledge_graph + search_documents"
+    },
+    {
+      "id": "both002",
+      "type": "Agent-两路都走",
+      "question": "糖尿病有哪些并发症？糖尿病住院病人的能量需要如何估算？",
+      "reference": "糖尿病的并发症包括糖尿病酮症酸中毒、糖尿病乳酸性酸中毒、糖尿病性神经病、尿毒症等（来自图谱）；糖尿病住院病人能量需要可参考文献报道的估算方法（来自文献《糖尿病住院病人的能量需要》）。",
+      "key_facts": ["糖尿病酮症酸中毒", "能量需要"],
+      "expected_tool": "query_knowledge_graph + search_documents"
+    },
+
+    {
+      "id": "multi001",
+      "type": "Agent-多跳",
+      "question": "高血压有哪些并发症？这些并发症有什么症状？",
+      "reference": "高血压的并发症包括中风；中风的症状包括口眼歪斜、偏瘫、眩晕、口角歪斜无法说话、偏盲等（以知识图谱为准，需两步：疾病→并发症→症状）。",
+      "key_facts": ["中风", "偏瘫", "口眼歪斜"],
+      "expected_tool": "query_knowledge_graph（多次）"
+    },
+    {
+      "id": "multi002",
+      "type": "Agent-多跳",
+      "question": "感冒的并发症是什么？这个并发症常用药有哪些？",
+      "reference": "感冒的并发症包括支气管炎；支气管炎的常用药包括阿奇霉素、氨茶碱、盐酸氨溴索口服溶液、牛磺酸颗粒等（以知识图谱为准，需两步：疾病→并发症→用药）。",
+      "key_facts": ["支气管炎", "阿奇霉素", "氨茶碱"],
+      "expected_tool": "query_knowledge_graph（多次）"
+    },
+    {
+      "id": "multi003",
+      "type": "Agent-多跳",
+      "question": "高血压的并发症用什么药治疗？",
+      "reference": "高血压的并发症包括中风；中风的常用药包括安宫牛黄丸、脑络通胶囊、大活络丸、银杏叶片等（以知识图谱为准，需两步：疾病→并发症→用药）。",
+      "key_facts": ["中风", "安宫牛黄丸", "脑络通胶囊"],
+      "expected_tool": "query_knowledge_graph（多次）"
+    }
+  ]
+}

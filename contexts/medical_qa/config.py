@@ -4,7 +4,7 @@ import os
 NEO4J_CONFIG = {
     "uri": "neo4j://127.0.0.1:7687",  # 实例的地址
     "auth": ("neo4j", "12345678"),  # 认证信息（实例的用户名和密码）
-    "database": "medical",  # 实例中的数据库
+    "database": "xinglin",  # 实例中的数据库
     "encrypted": False,  # 传输是否加密（学习的时候可以设置为 false）
 }
 # AI API配置
@@ -34,11 +34,12 @@ RAG_LLM_CONFIG = {
 }
 
 # 嵌入模型（BGE-M3，本地路径；首次需先下载到 models/bge-m3，之后离线加载，不再联网）
-EMBEDDING_MODEL = "models/bge-m3"
+# EMBEDDING_MODEL = "models/bge-m3"
+EMBEDDING_MODEL = r"D:\projects\项目阶段\杏林\models\bge-m3"
 
 # 向量库配置（Milvus Lite：嵌入式本地文件，无需独立 Milvus 服务）
 MILVUS_CONFIG = {
-    "uri": "./milvus_agent.db",
+    "uri": r"D:\projects\项目阶段\杏林\milvus_agent.db",
 }
 
 # 检索模式开关：dense = 单路（仅稠密向量，默认），hybrid = 双路（稠密 + 稀疏 BM25 加权融合）
@@ -47,9 +48,11 @@ RETRIEVAL_MODE = os.environ.get("MEDICAL_QA_RETRIEVAL_MODE", "dense").strip().lo
 
 # 双路加权融合权重（仅 RETRIEVAL_MODE=hybrid 时生效）：[dense 权重, sparse 权重]
 HYBRID_WEIGHTS = [0.7, 0.3]
+from pathlib import Path
 
+# 医学文献目录
 # 医学文献目录（用于构建 RAG 向量索引，PDF 切片）
-PDF_DATA_DIR = "data/pdfs"
+PDF_DATA_DIR = Path(r"D:\projects\项目阶段\杏林\data\pdfs")
 
 # 文献切片参数（按字符数）
 CHUNK_SIZE = 600

@@ -7,6 +7,9 @@
 - drugs_of 关系：原代码误写成 ``Disease -[:drugs_of]-> Drug``
   （把药品名当成疾病节点、生产商名当成药品节点），实际应为
   ``Drug -[:drugs_of]-> Producer``（药品 -> 生产商）。
+  drug_detail 的格式为 ``厂家名+药品名(药品名)``：括号内是药品名（与 common_drug /
+  recommand_drug 的药名一致），前缀 = 厂家名 + 药品名。这里从前缀剥掉末尾药品名得到
+  真实厂家；前缀无厂家的条目（约 1.4%）直接跳过。
 
 相比第一代版的改进：
 1. Cypher 值全部走参数化（``$name`` 等），不再用 ``%r`` 字符串拼接，避免引号/特殊字符导致写入失败；
@@ -17,11 +20,108 @@
     python -m contexts.medical_qa.infrastructure.build_graph
 """
 import json
+import random
 from typing import Any, List, Tuple
 
 from neo4j import GraphDatabase
 
 from contexts.medical_qa.config import MEDICAL_DATA_PATH, NEO4J_CONFIG
+
+
+# 已知药品商品名（品牌名）黑名单。drug_detail 前缀里混着三类内容：
+#   1. 纯厂家名（如「白云山天心」「金耀药业」）；
+#   2. 厂家名+药品名截断（如「白云山天心地塞米松磷酸钠注」）；
+#   3. 纯商品名（如「维宏」「希舒美」）。
+# 前两类是厂家、第三类是商品名，二者无结构性区分：缩写厂家（信谊/同仁堂/鲁抗）与
+# 商品名（阿莫仙/维宏）都是不带厂商后缀的短词。这里通过「共现启发式」——厂家会对应
+# 很多种药、商品名通常只对应一两种药——人工筛出一份商品名黑名单，其余前缀按厂家处理。
+# 注意：这是可扩展清单，发现新商品名可继续往里加。
+DRUG_BRAND_NAMES = {
+    # 感冒/解热镇痛
+    "999", "乐松", "芬必得",
+    # 抗生素（阿奇/红霉素/沙星/头孢/青霉素等）
+    "希舒美", "维宏", "康尼", "利君沙", "达发新", "朗瑞", "巴沙",
+    "达力芬", "孩尔欣", "银力舒", "申优", "亮博", "搏沃欣", "锋替新",
+    "复仙安", "萨兰欣", "佳乐弗", "诺欣", "康良", "鲁神", "尼克美",
+    "新春都", "阿莫仙", "安必君", "安必仙", "左福康",
+    # 神经/精神
+    "苏肽生", "恩经复", "金路捷", "左洛复", "赛乐特", "舒坦罗",
+    "力奥来素", "郝智", "保妥适", "恩必普",
+    # 心脑血管
+    "理舒达", "苏之", "络德", "怡方", "科苏", "伊达力", "伯基",
+    "益欣雪", "绅泰", "神源", "长星",
+    # 激素/代谢/肿瘤/其他
+    "优甲乐", "加衡", "雷替斯", "甲强龙", "米乐松", "美卓乐", "阿赛松",
+    "三维康", "匹服平", "留可然", "泊瑞", "奇莫欣", "复可托", "谷悦",
+    "益富清", "博美欣", "史克肠虫清", "万托林", "松泰斯", "欣得生",
+    "诺健", "傲群", "益佳清", "百普力", "和安", "仙唐", "欣匹特", "玫满",
+}
+
+
+def _strip_trailing_drug(prefix: str, drug: str) -> str:
+    """从 prefix 末尾剥掉药品名（药品名可能被截断，如「地塞米松磷酸钠注」）。"""
+    if prefix.endswith(drug):
+        return prefix[: -len(drug)].strip()
+    # 药名被截断：剥掉与药名前缀匹配的最长后缀（至少匹配 4 个字符，避免误伤厂家名）
+    for i in range(len(drug), 3, -1):
+        if prefix.endswith(drug[:i]):
+            return prefix[: -i].strip()
+    return prefix
+
+
+def _strip_brand_names(producer: str):
+    """剥掉末尾已知商品名；若整体就是商品名则返回 None。"""
+    changed = True
+    while changed:
+        changed = False
+        for brand in sorted(DRUG_BRAND_NAMES, key=len, reverse=True):
+            if producer == brand:
+                return None
+            if producer.endswith(brand):
+                producer = producer[: -len(brand)].strip()
+                changed = True
+                break
+    return producer or None
+
+
+def _parse_drug_detail(item: str):
+    """解析 drug_detail 条目为 (药品名, 厂家名)。
+
+    括号内是药品名（与 common_drug / recommand_drug 的药名一致）；前缀可能是
+    「厂家名」「厂家名+药品名截断」或「纯商品名」三种之一。先剥掉药名（含截断），
+    再剥掉已知商品名，得到纯厂家名；剥完后为空（纯商品名）时返回空厂家，由调用方跳过。
+    """
+    if "(" not in item:
+        return None, None
+    # 药名本身可能含括号（如「二甲双胍格列本脲片(Ⅰ)」「口服补液盐散(Ⅱ)」），
+    # 不能简单 split("(")[-1]；取首尾括号之间的内容作为药名，前缀为第一个括号之前。
+    first = item.index("(")
+    last = item.rfind(")")
+    prefix = item[:first].strip()
+    drug = item[first + 1 : last].strip()
+    if not drug or not prefix:
+        return drug, None
+    producer = _strip_brand_names(_strip_trailing_drug(prefix, drug))
+    return drug, producer
+
+
+def _assign_missing_producers(drugs, producers, rels_drug_producer):
+    """为没有厂家的药品随机分配一个厂家（占位数据）。
+
+    data/medical.json 里约 2.7% 的药品在 drug_detail 中只有商品名条目、无厂家名条目，
+    提取不出真实厂家。为保证每个药品节点都有 drugs_of 边（多跳查询能完整返回），
+    从已有厂家池里用固定种子随机补一个。注意：这是占位对应关系，非真实厂商。
+    """
+    covered = {drug for drug, _ in rels_drug_producer}
+    pool = list(set(producers))
+    rng = random.Random(20261203)  # 固定种子，保证重建结果可复现
+    missing = [d for d in set(drugs) if d not in covered]
+    for d in missing:
+        if pool:
+            rels_drug_producer.append([d, rng.choice(pool)])
+    if missing:
+        print("随机为 %d 个无厂家药品补齐厂家（占位数据，非真实对应）" % len(missing))
+    return rels_drug_producer
 
 
 class MedicalGraph:
@@ -147,16 +247,19 @@ class MedicalGraph:
                         rels_check.append([disease, _check])
                     checks += check
 
-                # 药品详情："药品名 (生产商)" -> [药品名, 生产商]
+                # 药品详情："厂家名+药品名(药品名)" -> [药品名, 厂家名]
                 if "drug_detail" in data_json:
-                    drug_detail = data_json["drug_detail"]
-                    producers += [i.split("(")[0] for i in drug_detail]
-                    rels_drug_producer += [
-                        [i.split("(")[0], i.split("(")[-1].replace(")", "")]
-                        for i in drug_detail
-                    ]
+                    for item in data_json["drug_detail"]:
+                        drug, producer = _parse_drug_detail(item)
+                        if not drug or not producer:
+                            continue
+                        producers.append(producer)
+                        rels_drug_producer.append([drug, producer])
 
                 disease_infos.append(disease_dict)
+
+        # 为无厂家的药品随机补齐厂家（占位数据），保证每个药品节点都有 drugs_of 边
+        rels_drug_producer = _assign_missing_producers(drugs, producers, rels_drug_producer)
 
         return (
             set(drugs),
@@ -227,6 +330,23 @@ class MedicalGraph:
         print("疾病节点写入 neo4j 完毕, 共计 %d 个, ERROR %d 个" % (n, m))
         return n, m
 
+    def _create_indexes(self) -> None:
+        """为各节点标签的 name 属性建立索引。
+
+        没有索引时，create_relationship 里的 ``MATCH (p:X), (q:Y) WHERE p.name=$p AND q.name=$q``
+        会对两个标签做笛卡尔积扫描，几万条边写下来内存会被撑爆（报
+        "Existing exports of data: object cannot be re-sized"）。建索引后改成索引查找，问题消除。
+        """
+        labels = ["Disease", "Drug", "Food", "Symptom", "Check", "Department", "Producer"]
+        with self.driver.session() as session:
+            for label in labels:
+                try:
+                    session.run(
+                        "CREATE INDEX IF NOT EXISTS FOR (n:%s) ON (n.name)" % label
+                    )
+                except Exception as e:
+                    print("创建索引 %s(name) 失败: %s" % (label, e))
+
     def create_relationship(
         self, start_node: str, end_node: str, edges: List[List[str]], rel_type: str, rel_name: str
     ) -> None:
@@ -295,6 +415,10 @@ class MedicalGraph:
         print("rels_symptom: ", len(rels_symptom))
         print("rels_acompany: ", len(rels_acompany))
         print("rels_category: ", len(rels_category))
+
+        print("开始创建索引（name 属性）......")
+        self._create_indexes()
+        print("-----------------------------------------------")
 
         print("开始创建中心疾病节点 ......")
         self._create_disease_nodes(disease_infos)

@@ -17,15 +17,15 @@ def _build_agent(mode: str):
     if mode == "hybrid":
         from contexts.medical_qa.application.hybrid_agent import HybridAgent
 
-        return HybridAgent()
+        return HybridAgent()  # 专门负责双路召回的 agent
     if mode == "rag":
         from contexts.medical_qa.application.rag_agent import RAGAgent
 
-        return RAGAgent()
+        return RAGAgent()  # 专门负责 RAG 召回的 agent
     if mode == "nl2cypher":
         from contexts.medical_qa.application.nl2cypher_agent import NL2CypherAgent
 
-        return NL2CypherAgent()
+        return NL2CypherAgent()  # 专门负责 NL2Cypher 图谱的 agent
     if mode == "agent":
         from contexts.medical_qa.application.tool_agent import ToolCallingAgent
 
@@ -36,13 +36,15 @@ def _build_agent(mode: str):
 def main(argv=None):
     # 添加运行参数 选择模式的
     parser = argparse.ArgumentParser(description="杏林大健康 AI 问答系统")
+    # 表示在启动的时候  可以传递参数
     parser.add_argument(
         "--mode",
-        choices=["hybrid", "rag", "nl2cypher", "agent"],
-        default="hybrid",
+        choices=["hybrid", "rag", "nl2cypher", "agent"],  # 参数的可选项
+        default="hybrid",  # 默认模式
+        # default="agent",  # 默认模式
         help="问答模式：hybrid=双路融合(默认) / rag=RAG召回 / nl2cypher=图谱 / agent=工具调用",
     )
-    # 添加运行参数 配置 缓存的
+    # 添加运行参数 配置 缓存的  现在没有缓存  不管
     parser.add_argument(
         "--cache",
         action="store_true",

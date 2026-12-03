@@ -10,13 +10,11 @@ from contexts.medical_qa.infrastructure.graph import Neo4jGraph
 from contexts.medical_qa.infrastructure.llm import OpenAILlm, create_llm
 
 SYSTEM_PROMPT = (
-    "你是一个非常得力的医学助手。你会依据「知识图谱查询结果」来回答用户问题。"
-    "回答要严谨准确，优先依据提供的信息；若信息不足，可结合你的医学知识补充，"
-    "但要坦诚说明，不要编造不真实的信息。"
+    "你是一个非常得力的健康问答助手。你会依据「知识图谱查询结果」来回答用户问题。"
+    "回答要严谨准确，优先依据提供的信息；若信息不足，不能编造事实，坦诚说明，不要编造不真实的信息。"
 )
 
 USER_PROMPT_TEMPLATE = """请根据下面知识图谱查询到的结构化事实回答用户问题。
-
 知识图谱查询结果（结构化事实，若为空则写「无」）：
 <graph_facts>
 {graph_facts}
@@ -40,14 +38,14 @@ class NL2CypherAgent:
         print("初始化图谱结果增强生成模型 ......")
         self.llm = create_llm()
         self.chain = (
-            ChatPromptTemplate.from_messages(
+            ChatPromptTemplate.from_messages(  # 准备提示词
                 [
                     ("system", SYSTEM_PROMPT),
                     ("human", USER_PROMPT_TEMPLATE),
                 ]
             )
-            | self.llm
-            | StrOutputParser()
+            | self.llm  # 调用大模型
+            | StrOutputParser()  # 格式化输出
         )
 
         print("初始化旧流水线（兜底）......")

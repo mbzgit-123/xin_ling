@@ -2,12 +2,14 @@
 """应用编排层：RAG 召回问答 Agent（Milvus 召回 + DeepSeek 生成）。"""
 
 import os
-
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from contexts.medical_qa.config import MILVUS_CONFIG
-from contexts.medical_qa.infrastructure.vectorstore import MilvusVectorStore, prepare_documents
+from contexts.medical_qa.infrastructure.vectorstore import (
+    MilvusVectorStore,
+    prepare_documents,
+)
 from contexts.medical_qa.infrastructure.llm import create_llm
 
 SYSTEM_PROMPT = (
@@ -16,7 +18,8 @@ SYSTEM_PROMPT = (
 )
 
 USER_PROMPT_TEMPLATE = """User:
-利用介于<context>和</context>之间的从数据库中检索出的信息来回答问题，具体的问题介于<question>和</question>之间。如果提供的信息为空，则按照你的经验知识来给出尽可能严谨准确的回答，不知道的时候坦诚的承认不了解，不要编造不真实的信息。
+利用介于<context>和</context>之间的从数据库中检索出的信息来回答问题，具体的问题介于<question>和</question>之间。
+如果提供的信息为空，直接告诉用户当前问题没有再知识库中检索到，不知道的时候坦诚的承认不了解，不要编造不真实的信息。
 
 <context>
 {context}
@@ -49,7 +52,7 @@ class RAGAgent:
             docs = prepare_documents()
             print(f"共 {len(docs)} 条文献切片")
             self.store.create(docs, drop_old=True)
-
+        # 创建了一个链
         self.chain = (
             ChatPromptTemplate.from_messages(
                 [
@@ -58,16 +61,16 @@ class RAGAgent:
                 ]
             )
             | self.llm
-            | StrOutputParser()
+            | StrOutputParser()  # 对大模型输出的内容格式化
         )
 
     def recall(self, sentence: str, k: int = 10) -> str:
         """召回：dense 单路检索，返回拼接后的上下文字符串。"""
-        docs = self.store.search(sentence, k=k)
+        docs = self.store.search(sentence, k=k, score_threshold=0.6)
         return format_docs(docs) if docs else ""
 
     def chat_main(self, sentence: str) -> str:
-        # 1. 召回
+        # 1. 召回   向量数据库中召回内容 相似度搜索
         context = self.recall(sentence)
         # 2. 生成：检索到的上下文 + 问题交给 DeepSeek
         return self.chain.invoke({"context": context, "query": sentence})

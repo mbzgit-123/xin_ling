@@ -13,7 +13,7 @@ from contexts.medical_qa.infrastructure.llm import OpenAILlm, create_llm
 SYSTEM_PROMPT = (
     "你是一个非常得力的医学助手。你会综合「知识图谱查询结果」和「向量检索到的医学文档」"
     "两路信息来回答用户问题。回答要严谨准确，优先依据提供的信息；若信息不足，"
-    "可结合你的医学知识补充，但要坦诚说明，不要编造不真实的信息。"
+    "就直接说不知道，坦诚说明，不要编造不真实的信息。"
 )
 
 USER_PROMPT_TEMPLATE = """请根据下面两路信息回答用户问题。
@@ -79,6 +79,9 @@ class HybridAgent:
         """拼接两路上下文供护栏核查。"""
         parts = []
         if graph_facts:
+            """【知识图谱事实】
+            感冒灵;布洛芬
+            """
             parts.append(f"【知识图谱事实】\n{graph_facts}")
         if rag_context:
             parts.append(f"【检索文档】\n{rag_context}")
@@ -104,7 +107,7 @@ class HybridAgent:
         return answer + note
 
     def chat_main(self, sentence: str) -> str:
-        # 1. 双路召回
+        # 1. 双路召回  但是召回的内容可能暂时不太好 因为 切片的时候还没细致去处理 比如pdf 的双栏处理等
         rag_context = self.rag.recall(sentence)  # rag链路的召回
         graph_facts, _ = self._graph_recall(sentence)  # 图谱的召回
 

@@ -8,7 +8,10 @@ NL2Cypher 核心：用大模型把自然语言转成 Cypher，并做「生成 ->
 """
 
 from typing import Any, Dict, List, Tuple
-from contexts.medical_qa.domain.graph.prompts import create_system_prompt, create_user_prompt
+from contexts.medical_qa.domain.graph.prompts import (
+    create_system_prompt,
+    create_user_prompt,
+)
 from contexts.medical_qa.domain.graph.schemas import MEDICAL_GRAPH_SCHEMA, format_schema
 from contexts.medical_qa.domain.graph.validators import CypherValidator
 from contexts.medical_qa.domain.ports import GraphStore, LLM
@@ -87,7 +90,7 @@ class NL2Cypher:
         results: List[Dict[str, Any]] = []
         if is_valid:
             try:
-                # 执行
+                # 执行   使用生成的 cypher  去查询内容
                 results = self.execute(cypher)
             except Exception as e:
                 errors.append(f"执行失败: {e}")
