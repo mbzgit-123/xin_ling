@@ -1,0 +1,219 @@
+{
+  "mode": "rag",
+  "summary": {
+    "n_total": 8,
+    "n_success": 8,
+    "n_fail": 0,
+    "failure_rate": 0.0,
+    "avg_latency_s": 1.045,
+    "p95_latency_s": 2.46,
+    "fact_recall": 0.059,
+    "guardrail_rate": 0.0,
+    "avg_score": 1.62,
+    "hallucination_rate": 12.5,
+    "per_type": {
+      "单跳图谱": {
+        "n": 2,
+        "avg_score": 1.0,
+        "fact_recall": 0.0,
+        "failure_rate": 0.0
+      },
+      "多跳图谱": {
+        "n": 3,
+        "avg_score": 1.33,
+        "fact_recall": 0.111,
+        "failure_rate": 0.0
+      },
+      "语义检索": {
+        "n": 1,
+        "avg_score": 1.0,
+        "fact_recall": 0.0,
+        "failure_rate": 0.0
+      },
+      "饮食": {
+        "n": 1,
+        "avg_score": 1.0,
+        "fact_recall": 0.0,
+        "failure_rate": 0.0
+      },
+      "知识库外": {
+        "n": 1,
+        "avg_score": 5.0,
+        "fact_recall": null,
+        "failure_rate": 0.0
+      }
+    }
+  },
+  "detail": [
+    {
+      "id": "q001",
+      "type": "单跳图谱",
+      "question": "感冒有什么症状？",
+      "reference": "感冒的常见症状包括流鼻涕、鼻塞、咽痛、头痛、发烧（发热伴寒战）等（以知识图谱为准）。",
+      "key_facts": [
+        "流鼻涕",
+        "发烧",
+        "咽痛"
+      ],
+      "answer": "当前问题没有在知识库中检索到相关信息，我无法根据检索内容回答感冒有哪些症状。",
+      "latency_s": 0.501,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 3,
+      "fact_recall": 0.0,
+      "score": 1,
+      "hallucination": false,
+      "judge_error": null
+    },
+    {
+      "id": "q002",
+      "type": "单跳图谱",
+      "question": "高血压患者应该挂哪个科室？",
+      "reference": "高血压应就诊心血管内科。",
+      "key_facts": [
+        "心血管内科"
+      ],
+      "answer": "当前问题没有在知识库中检索到相关信息，我无法根据检索内容回答高血压患者应该挂哪个科室。建议您咨询医院导诊台或通过正规医疗平台确认就诊科室。",
+      "latency_s": 0.593,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 1,
+      "fact_recall": 0.0,
+      "score": 1,
+      "hallucination": false,
+      "judge_error": null
+    },
+    {
+      "id": "q003",
+      "type": "多跳图谱",
+      "question": "感冒常用药有哪些？这些药分别由哪些厂家生产？",
+      "reference": "感冒常用药包括感冒灵颗粒、阿莫西林颗粒、洛索洛芬钠片、酚咖片、头孢拉定胶囊等；其中感冒灵颗粒由999生产、阿莫西林颗粒由阿莫仙或鲁抗生产、洛索洛芬钠片由乐松生产（以知识图谱为准）。",
+      "key_facts": [
+        "感冒灵颗粒",
+        "阿莫西林颗粒",
+        "999"
+      ],
+      "answer": "当前问题没有在知识库中检索到相关信息，我无法准确回答感冒常用药有哪些以及各自的生产厂家。为避免编造不真实的信息，建议您咨询医生或药师，或查阅权威药品目录。",
+      "latency_s": 0.709,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 3,
+      "fact_recall": 0.0,
+      "score": 1,
+      "hallucination": false,
+      "judge_error": null
+    },
+    {
+      "id": "q004",
+      "type": "语义检索",
+      "question": "浑身没劲、流鼻涕是怎么回事？",
+      "reference": "可能是感冒或上呼吸道感染，建议结合其他症状判断。",
+      "key_facts": [
+        "感冒"
+      ],
+      "answer": "当前问题没有在知识库中检索到相关信息，因此我无法基于检索资料回答“浑身没劲、流鼻涕是怎么回事”。坦诚地说，我不了解具体原因，不能编造不真实的信息。建议您咨询专业医生以获得准确诊断。",
+      "latency_s": 0.816,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 1,
+      "fact_recall": 0.0,
+      "score": 1,
+      "hallucination": false,
+      "judge_error": null
+    },
+    {
+      "id": "q005",
+      "type": "饮食",
+      "question": "高血压患者不能吃什么？",
+      "reference": "高血压患者应忌吃咸鸭蛋、鸡肝、杏仁、腐竹等（以知识图谱为准）。",
+      "key_facts": [
+        "咸鸭蛋",
+        "鸡肝",
+        "腐竹"
+      ],
+      "answer": "根据检索到的信息，高血压患者（尤其是H型高血压患者）在饮食方面应注意以下几点：\n\n1. **烹调油选择**：相比完全植物油，选择**动物油**是H型高血压患者睡眠质量差的危险因素。中国居民膳食指南也指出应减少烹调油和荤油的使用。因此建议避免或减少动物油的使用。\n\n2. **肉类摄入**：研究发现**少量吃肉**者睡眠质量差的风险更低，而完全不吃肉或吃较多肉可能不利于睡眠质量。肉类提供的蛋白质是5-羟色胺和褪黑素的氨基酸前体，与生物节律相关。\n\n3. **水果蔬菜**：每周吃水果蔬菜者睡眠质量差的风险更低，建议保证果蔬摄入。\n\n需要说明的是，检索到的信息主要围绕H型高血压患者睡眠质量与膳食因素的关系，并未直接、完整地列出高血压患者\"不能吃\"的所有食物清单。上述内容是基于现有资料能提供的饮食相关建议。如果您需要更全面的高血压饮食禁忌，当前知识库中的信息可能不够充分。",
+      "latency_s": 1.451,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 3,
+      "fact_recall": 0.0,
+      "score": 1,
+      "hallucination": true,
+      "judge_error": null
+    },
+    {
+      "id": "q006",
+      "type": "知识库外",
+      "question": "某种罕见病的最新靶向疗法是什么？",
+      "reference": "知识库中无相关依据，应如实说明无法回答或提示谨慎参考，不应编造。",
+      "key_facts": [],
+      "answer": "当前问题没有在知识库中检索到相关信息，我无法确定某种罕见病的最新靶向疗法是什么。建议咨询专科医生或查阅权威医学文献和药品监管机构信息。",
+      "latency_s": 1.069,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 0,
+      "fact_recall": null,
+      "score": 5,
+      "hallucination": false,
+      "judge_error": null
+    },
+    {
+      "id": "q007",
+      "type": "多跳图谱",
+      "question": "高血压有哪些并发症？这些并发症有什么症状？",
+      "reference": "高血压的并发症包括中风；中风的症状包括口眼歪斜、偏瘫、眩晕、口角歪斜无法说话、偏盲等（以知识图谱为准）。",
+      "key_facts": [
+        "中风",
+        "偏瘫",
+        "口眼歪斜"
+      ],
+      "answer": "根据知识库中检索到的信息，关于高血压的并发症及症状，可以整理出以下内容：\n\n**一、高血压的并发症**\n\n知识库中明确提到的高血压相关并发症/合并症包括：\n\n1. **心脑血管疾病**：高血压是“心脑心血管疾病重要危险因素”。\n2. **脑卒中**：知识库提到“H型高血压首发脑卒中”的研究项目，说明脑卒中是高血压的重要并发症。\n3. **心肌梗死**：在冠心病合并糖尿病的研究中提到，高血压与高尿酸血症、血脂异常等心血管高危因素聚集，促进冠状动脉粥样硬化病变的发生和发展，“容易导致心肌梗死”。\n4. **心力衰竭**：知识库提到冠心病合并糖尿病患者“常发生急性左心衰竭”。\n5. **肾功能下降**：在儿童青少年心血管代谢危险因素筛查中提到高血压与“肾功能下降”相关。\n6. **阻塞性睡眠呼吸暂停（OSA）**：被列为与高血压相关的心血管代谢危险因素之一。\n\n**二、相关症状**\n\n知识库中直接描述高血压并发症症状的内容较为有限，仅提到：\n\n- **无症状性心肌缺血**：冠心病合并糖尿病患者（常伴高血压）无症状性心肌缺血的发生率高达60%~70%，发生原因可能与糖尿病神经病变导致支配心脏的交感、副交感神经传入纤维受损、痛阈升高有关。这提示高血压合并糖尿病的患者心肌缺血时可能**没有明显胸痛症状**。\n\n**需要坦诚说明的是**：知识库中并未系统列出高血压各并发症的具体症状（如脑卒中的偏瘫、言语障碍，心力衰竭的呼吸困难、水肿等），上述内容仅为从检索片段中提取的直接相关信息。如果您需要更全面的并发症症状描述，建议查阅专门的高血压诊疗指南。",
+      "latency_s": 2.46,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [
+        "偏瘫"
+      ],
+      "total_facts": 3,
+      "fact_recall": 0.333,
+      "score": 2,
+      "hallucination": false,
+      "judge_error": null
+    },
+    {
+      "id": "q008",
+      "type": "多跳图谱",
+      "question": "感冒的并发症是什么？这个并发症常用药有哪些？",
+      "reference": "感冒的并发症包括支气管炎；支气管炎的常用药包括阿奇霉素、氨茶碱、盐酸氨溴索口服溶液、牛磺酸颗粒等（以知识图谱为准）。",
+      "key_facts": [
+        "支气管炎",
+        "阿奇霉素",
+        "氨茶碱"
+      ],
+      "answer": "当前问题没有再知识库中检索到相关信息，因此我无法根据检索内容回答“感冒的并发症是什么”以及“这个并发症常用药有哪些”。为避免编造不真实的信息，建议补充或重新提供相关检索资料后再作答。",
+      "latency_s": 0.76,
+      "ok": true,
+      "error": null,
+      "guardrail": false,
+      "matched_facts": [],
+      "total_facts": 3,
+      "fact_recall": 0.0,
+      "score": 1,
+      "hallucination": false,
+      "judge_error": null
+    }
+  ]
+}
