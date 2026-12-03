@@ -21,7 +21,7 @@ from langchain_milvus import Milvus, BM25BuiltInFunction
 # RecursiveCharacterTextSplitter 递归切片
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import pdfplumber
-from pypdf import PdfReader
+import pymupdf
 
 from contexts.medical_qa.config import (
     CHUNK_OVERLAP,  # 切分文本时，重叠的字符数
@@ -142,23 +142,26 @@ def _strip_references(pages: List[Tuple[int, str]]) -> List[Tuple[int, str]]:
     return out
 
 
-def _extract_pdf_pages_pypdf(path: str) -> List[Tuple[int, str]]:
-    """pypdf 朴素提取（兜底）：个别结构异常的 PDF 用 pdfplumber 解析会报错，退回这个。
+def _extract_pdf_pages_pymupdf(path: str) -> List[Tuple[int, str]]:
+    """pymupdf 朴素提取（兜底）：个别 PDF 缺 /Root 对象或字体缺 ToUnicode CMap，
+    pdfplumber/pdfminer、pypdf 都会解析失败或提不出文字，退回 pymupdf 兜底。
 
+    pymupdf 对字形渲染走自己的字符映射回退，即使字体 toUnicode=None 也能稳定取出可读文字
+    （这些 PDF 在阅读器里能正常显示，问题只出在「字形编码 → Unicode 字符」映射缺失）。
     代价是双栏文字会逐行交错、页眉/页脚仍在，但至少不丢文献；参考文献仍在 _strip_references 中去除。
-    单页字体编码异常时只跳过该页，不中断整篇。
     """
-    reader = PdfReader(path)
-    pages: List[Tuple[int, str]] = []
-    for i, page in enumerate(reader.pages):
-        try:
-            text = (page.extract_text() or "").strip()
-        except Exception as e:  # noqa: BLE001 —— 个别损坏字体会让 pypdf 解码失败，跳过该页
-            print(f"[警告] {os.path.basename(path)} 第{i + 1}页 pypdf 提取失败（{e}）")
-            continue
-        if text:
-            pages.append((i + 1, text))
-    return pages
+    try:
+        doc = pymupdf.open(path)
+        pages: List[Tuple[int, str]] = []
+        for i, page in enumerate(doc):
+            text = (page.get_text() or "").strip()
+            if text:
+                pages.append((i + 1, text))
+        doc.close()
+        return pages
+    except Exception as e:  # noqa: BLE001 —— pymupdf 也失败时放弃该篇，由上层跳过
+        print(f"[警告] pymupdf 也无法解析 {os.path.basename(path)}（{e}）")
+        return []
 
 
 def _extract_pdf_pages(path: str) -> List[Tuple[int, str]]:
@@ -176,9 +179,9 @@ def _extract_pdf_pages(path: str) -> List[Tuple[int, str]]:
                 text = _extract_page_text(page)
                 if text:
                     pages.append((i + 1, text))
-    except Exception as e:  # noqa: BLE001 —— pdfminer 对部分 PDF 结构报错，退回 pypdf 兜底
-        print(f"[警告] pdfplumber 无法解析 {os.path.basename(path)}，退回 pypdf 朴素提取（{e}）")
-        pages = _extract_pdf_pages_pypdf(path)
+    except Exception as e:  # noqa: BLE001 —— pdfminer 对部分 PDF 结构报错，退回 pymupdf 兜底
+        print(f"[警告] pdfplumber 无法解析 {os.path.basename(path)}，退回 pymupdf 朴素提取（{e}）")
+        pages = _extract_pdf_pages_pymupdf(path)
     return _strip_references(pages)
 
 

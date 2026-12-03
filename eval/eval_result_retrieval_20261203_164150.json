@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "k": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "top": 10,
+    "threshold": null,
+    "mode": "dense",
+    "n_valid": 5,
+    "n_corrupted": 0,
+    "mrr": 1.0,
+    "recall_at_k": {
+      "@1": 1.0,
+      "@3": 1.0,
+      "@5": 1.0,
+      "@10": 1.0
+    }
+  },
+  "detail": [
+    {
+      "id": "rag001",
+      "question": "非侵入性迷走神经刺激如何改善脑卒中后上肢运动障碍？",
+      "source_kw": "迷走神经刺激",
+      "note": "《非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展》",
+      "corrupted": false,
+      "hit": true,
+      "rank": 0,
+      "mrr": 1.0,
+      "retrieved_sources": [
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf",
+        "非侵入性迷走神经刺激治疗脑卒中后上肢运动障碍的研究进展_NormalPdf.pdf"
+      ],
+      "top_scores": [
+        0.8207,
+        0.7804,
+        0.7419,
+        0.7075,
+        0.7058,
+        0.7034,
+        0.7025,
+        0.6782,
+        0.6423,
+        0.6399
+      ]
+    },
+    {
+      "id": "rag002",
+      "question": "鞣花酸如何改善博来霉素诱导的肺损伤？",
+      "source_kw": "鞣花酸",
+      "note": "《鞣花酸改善博来霉素诱导肺损伤的机制》",
+      "corrupted": false,
+      "hit": true,
+      "rank": 0,
+      "mrr": 1.0,
+      "retrieved_sources": [
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "鞣花酸改善博来霉素诱导肺损伤的机制_NormalPdf.pdf",
+        "菌群-肠-脑轴在酒精性脑损伤中的研究进展_NormalPdf.pdf"
+      ],
+      "top_scores": [
+        0.7877,
+        0.6349,
+        0.592,
+        0.5591,
+        0.5466,
+        0.5248,
+        0.5226,
+        0.5198,
+        0.5151,
+        0.5114
+      ]
+    },
+    {
+      "id": "rag003",
+      "question": "间充质干细胞外泌体通过什么机制治疗强迫症？",
+      "source_kw": "间充质干细胞外泌体",
+      "note": "《RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症》",
+      "corrupted": false,
+      "hit": true,
+      "rank": 0,
+      "mrr": 1.0,
+      "retrieved_sources": [
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf",
+        "RVG修饰的间充质干细胞外泌体通过转变小胶质细胞极性治疗强迫症_NormalPdf.pdf"
+      ],
+      "top_scores": [
+        0.7716,
+        0.7514,
+        0.7496,
+        0.7456,
+        0.7275,
+        0.7028,
+        0.6557,
+        0.6436,
+        0.636,
+        0.6246
+      ]
+    },
+    {
+      "id": "both001",
+      "question": "高血压患者的睡眠质量受哪些因素影响？",
+      "source_kw": "睡眠质量",
+      "note": "《中国H型高血压患者自述睡眠质量及其影响因素分析》",
+      "corrupted": false,
+      "hit": true,
+      "rank": 0,
+      "mrr": 1.0,
+      "retrieved_sources": [
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf",
+        "中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf"
+      ],
+      "top_scores": [
+        0.781,
+        0.7623,
+        0.7611,
+        0.7536,
+        0.7492,
+        0.743,
+        0.7417,
+        0.7407,
+        0.7359,
+        0.7293
+      ]
+    },
+    {
+      "id": "both002",
+      "question": "糖尿病住院病人的能量需要如何估算？",
+      "source_kw": "能量需要",
+      "note": "《糖尿病住院病人的能量需要》",
+      "corrupted": false,
+      "hit": true,
+      "rank": 0,
+      "mrr": 1.0,
+      "retrieved_sources": [
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病综合研究15年（1979－1994年）_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf",
+        "糖尿病住院病人的能量需要_NormalPdf.pdf"
+      ],
+      "top_scores": [
+        0.8237,
+        0.8053,
+        0.7803,
+        0.774,
+        0.772,
+        0.7507,
+        0.7464,
+        0.7272,
+        0.6976,
+        0.6759
+      ]
+    }
+  ]
+}
