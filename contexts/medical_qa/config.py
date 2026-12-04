@@ -44,7 +44,8 @@ MILVUS_CONFIG = {
 
 # 检索模式开关：dense = 单路（仅稠密向量，默认），hybrid = 双路（稠密 + 稀疏 BM25 加权融合）
 # 通过环境变量 MEDICAL_QA_RETRIEVAL_MODE 随时切换，无需改代码、无需重建索引
-RETRIEVAL_MODE = os.environ.get("MEDICAL_QA_RETRIEVAL_MODE", "dense").strip().lower()
+# RETRIEVAL_MODE = os.environ.get("MEDICAL_QA_RETRIEVAL_MODE", "dense").strip().lower()
+RETRIEVAL_MODE = os.environ.get("MEDICAL_QA_RETRIEVAL_MODE", "hybrid").strip().lower()
 
 # 双路加权融合权重（仅 RETRIEVAL_MODE=hybrid 时生效）：[dense 权重, sparse 权重]
 HYBRID_WEIGHTS = [0.7, 0.3]

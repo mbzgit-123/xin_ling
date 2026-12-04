@@ -30,7 +30,6 @@ def build_tools(store, nl2cypher):
     @tool
     def search_documents(query: str, k: int = 5) -> str:
         """在医学文献向量库中检索与 query 语义相关的文档片段。
-
         适合回答需要医学文献依据的问题（如疾病表现、诊治、预防等）。
         返回带出处（来源文件 + 页码）与相似度分数的可读文本；
         未命中、相关性不足或检索不可用时返回说明。

@@ -290,7 +290,7 @@ pip install redis
 
 ### 3. 服务与数据
   - **Neo4j**：需已启动，`contexts/medical_qa/config.py` 中 `NEO4J_CONFIG` 指向
-    `neo4j://127.0.0.1:7687`，库名 `medical`。
+    `neo4j://127.0.0.1:7687`，库名 `xinglin`。
   - **向量索引（Milvus Lite）**：嵌入式本地文件，无需独立服务。首次运行 RAG 会
     自动从 `data/pdfs/` 下的 PDF 医学文献构建到 `./milvus_agent.db`；也可手动构建：
     `python -m contexts.medical_qa.infrastructure.vectorstore`。
@@ -439,7 +439,7 @@ Redis 不可用时自动降级为直接计算，缓存只做优化、不做硬�
 
 | 配置项 | 说明 |
 |--------|------|
-| `NEO4J_CONFIG` | Neo4j 连接（`neo4j://127.0.0.1:7687`，库 `medical`） |
+| `NEO4J_CONFIG` | Neo4j 连接（`neo4j://127.0.0.1:7687`，库 `xinglin`） |
 | `NL2CYPHER_LLM_CONFIG` | NL2Cypher 用 LLM（默认 DeepSeek，`deepseek-chat`） |
 | `RAG_LLM_CONFIG` | RAG 生成用 LLM（与 NL2Cypher 同源 DeepSeek，温度更高） |
 | `AI_API_CONFIG` | 旧流水线 Qwen 兜底用（DashScope `qwen-plus`） |
@@ -668,7 +668,7 @@ $env:DEEPSEEK_API_KEY="sk-xxxxxxxx"
 
 | 依赖 | 说明 | 哪些模式需要 |
 |------|------|-------------|
-| Neo4j | `neo4j://127.0.0.1:7687`，库 `medical`，账号 `neo4j/12345678` | 图谱类：hybrid / nl2cypher / agent |
+| Neo4j | `neo4j://127.0.0.1:7687`，库 `xinglin`，账号 `neo4j/12345678` | 图谱类：hybrid / nl2cypher / agent |
 | Milvus Lite | 嵌入式本地文件，无需独立服务；首次运行自动从 `data/pdfs/` 建索引 | 向量类：hybrid / rag / agent |
 | 嵌入模型 | 本地 `models/bge-m3`，离线加载 | 向量类：hybrid / rag / agent |
 | Redis | 仅 `--cache` 需要，`127.0.0.1:6379` | 可选 |

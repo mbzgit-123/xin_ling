@@ -40,8 +40,8 @@ def main(argv=None):
     parser.add_argument(
         "--mode",
         choices=["hybrid", "rag", "nl2cypher", "agent"],  # 参数的可选项
-        default="hybrid",  # 默认模式
-        # default="agent",  # 默认模式
+        # default="hybrid",  # 默认模式
+        default="agent",  # 默认模式
         help="问答模式：hybrid=双路融合(默认) / rag=RAG召回 / nl2cypher=图谱 / agent=工具调用",
     )
     # 添加运行参数 配置 缓存的  现在没有缓存  不管
